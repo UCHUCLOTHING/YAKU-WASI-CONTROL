@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Sistema de Agua Potable - Comunidad Rural Andina | Simulación</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #d4e9f7 0%, #c0dfef 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* CONTENEDOR PRINCIPAL */
+        .dashboard {
+            max-width: 1500px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(3px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+        }
+
+        h1 {
+            margin: 0 0 0.25rem 0;
+            font-size: 1.8rem;
+            color: #02457a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        h1 small {
+            font-size: 0.8rem;
+            background: #035c8f;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 30px;
+            font-weight: normal;
+        }
+
+        .sub {
+            color: #1e4a6e;
+            border-left: 5px solid #2c7da0;
+            padding-left: 15px;
+            margin-bottom: 1.8rem;
+            font-weight: 500;
+        }
+
+        /* PANEL DE ESTADISTICAS */
+        .stats-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            flex: 1 1 180px;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            border-bottom: 4px solid #2a9d8f;
+        }
+
+        .card h3 {
+            margin: 0 0 10px 0;
+            font-size: 1rem;
+            color: #2c3e50;
+        }
+
+        .card .number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #0a4b6e;
+        }
+
+        .card .unit {
+            font-size: 0.8rem;
+            color: #5f6c7a;
+        }
+
+        /* PANEL DE CONTROL CENTRAL */
+        .control-panel {
+            background: #fef9e8;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #ffe2b5;
+        }
+
+        .tecnicos-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            background: #2c7da0;
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .btn-danger {
+            background: #e76f51;
+        }
+
+        .btn-danger:hover {
+            background: #bc4e2c;
+            transform: scale(0.98);
+        }
+
+        .btn-warning {
+            background: #e9c46a;
+            color: #3b2e1e;
+        }
+
+        .btn-success {
+            background: #2a9d8f;
+        }
+
+        .btn:hover {
+            filter: brightness(0.92);
+            transform: translateY(-1px);
+        }
+
+        /* TABLA VIVIENDAS */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 1.2rem;
+            background: white;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background: #1f5068;
+            color: white;
+            padding: 12px 8px;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 10px 6px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .vivienda-row:hover {
+            background: #f1f9fe;
+        }
+
+        .badge-fuga {
+            background: #e63946;
+            color: white;
+            border-radius: 40px;
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .badge-desabastecido {
+            background: #f4a261;
+            color: #2c1a0c;
+            border-radius: 40px;
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .badge-cerrado {
+            background: #6c757d;
+            color: white;
+            border-radius: 40px;
+            padding: 4px 10px;
+            font-size: 0.7rem;
+        }
+
+        .badge-normal {
+            background: #2a9d8f;
+            color: white;
+            border-radius: 40px;
+            padding: 4px 10px;
+        }
+
+        button.accion-btn {
+            background: none;
+            border: 1px solid #2c7da0;
+            padding: 5px 10px;
+            border-radius: 25px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+            margin: 2px;
+        }
+
+        button.accion-btn:hover {
+            background: #2c7da0;
+            color: white;
+        }
+
+        .desabastecer-btn {
+            border-color: #e9c46a;
+            color: #b87c1e;
+        }
+
+        .cerrar-agua {
+            border-color: #e76f51;
+            color: #bc4e2c;
+        }
+
+        .reparar-btn {
+            border-color: #2a9d8f;
+            color: #1f6e64;
+        }
+
+        footer {
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #2c3e50;
+        }
+
+        @media (max-width: 700px) {
+            .dashboard {
+                padding: 1rem;
+            }
+            th, td {
+                font-size: 0.7rem;
+                padding: 6px 3px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <h1>
+        💧 Sistema de Agua Potable - Comunidad "Wayra Wasin" 🇵🇪
+        <small>🏘️ 150 viviendas | Zona Rural - Cajamarca</small>
+    </h1>
+    <div class="sub">🚰 Central de Operaciones + Gestión de fugas y desabastecimiento | Alertas vecinales → técnicos → cierre de suministro</div>
+
+    <!-- Tarjetas resumen -->
+    <div class="stats-cards">
+        <div class="card"><h3>🏠 Total Viviendas</h3><div class="number" id="totalViviendas">150</div></div>
+        <div class="card"><h3>💧 Con Fuga Activa</h3><div class="number" id="totalFugas">0</div></div>
+        <div class="card"><h3>⚠️ Desabastecidas</h3><div class="number" id="totalDesabastecidas">0</div></div>
+        <div class="card"><h3>🔒 Suministro Cerrado</h3><div class="number" id="totalCerradas">0</div></div>
+        <div class="card"><h3>🛠️ Reparaciones Pendientes</h3><div class="number" id="pendientesReparacion">0</div></div>
+    </div>
+
+    <!-- Panel de control central con acciones rápidas -->
+    <div class="control-panel">
+        <div style="font-weight: bold;">📞 CENTRAL DE OPERACIONES</div>
+        <div class="tecnicos-actions">
+            <button id="simularAlertaAleatoria" class="btn btn-warning">⚠️ Simular alerta de fuga (vecino llama)</button>
+            <button id="simularDesabastoAleatorio" class="btn btn-warning">📢 Simular desabastecimiento reportado</button>
+            <button id="resetAllSystem" class="btn btn-danger">🔄 Reset total (reparar todo + abrir agua)</button>
+            <button id="generarReporte" class="btn">📄 Reporte técnico rápido</button>
+        </div>
+        <div><span style="font-size:0.75rem;">✔️ Cada vivienda puede gestionarse individualmente: reportar fuga, reportar desabasto, cerrar/abrir suministro, reparar fuga.</span></div>
+    </div>
+
+    <!-- Tabla de viviendas (scroll) -->
+    <div class="table-container">
+        <table id="tablaViviendas">
+            <thead>
+                <tr>
+                    <th>N° Vivienda</th><th>Estado Agua</th><th>Fuga Activa</th><th>Desabastecimiento</th><th>Acciones (Central / Técnico)</th>
+                </tr>
+                </thead>
+                <tbody id="tbodyViviendas">
+                <!-- dinámico JS -->
+                </tbody>
+        </table>
+    </div>
+    <footer>🔧 Simulación interactiva: los vecinos reportan incidencias (fugas o falta de agua). La central puede cerrar el suministro antes de la reparación. Al reparar la fuga, se reabre el agua automáticamente y se normaliza el servicio.</footer>
+</div>
+
+<script>
+    // ---------- CONFIGURACION COMUNIDAD: 150 VIVIENDAS ----------
+    const TOTAL_VIVIENDAS = 150;
+    // Representación de cada vivienda
+    let viviendas = [];
+
+    // Modelo de datos por vivienda:
+    // {
+    //   id: number,
+    //   tieneFuga: boolean,
+    //   desabastecido: boolean,   // indica si el vecino reportó falta de agua (causa externa o rotura)
+    //   suministroCerrado: boolean, // central cerró el paso de agua por seguridad/reparación
+    //   // "reparado" no es necesario, reparamos mediante acción: quitar fuga y reabrir suministro
+    // }
+
+    // Función para inicializar todas las viviendas sin fallos
+    function inicializarSistema() {
+        viviendas = [];
+        for (let i = 1; i <= TOTAL_VIVIENDAS; i++) {
+            viviendas.push({
+                id: i,
+                tieneFuga: false,
+                desabastecido: false,
+                suministroCerrado: false,
+            });
+        }
+        actualizarUI();
+    }
+
+    // Actualizar todas las estadísticas y tabla
+    function actualizarUI() {
+        // Estadísticas
+        const totalFugas = viviendas.filter(v => v.tieneFuga === true).length;
+        const totalDesabastecidas = viviendas.filter(v => v.desabastecido === true).length;
+        const totalCerradas = viviendas.filter(v => v.suministroCerrado === true).length;
+        // Reparaciones pendientes: viviendas que tienen fuga activa (independientemente del cierre, necesitan técnico)
+        const pendientesReparacion = viviendas.filter(v => v.tieneFuga === true).length;
+
+        document.getElementById('totalFugas').innerText = totalFugas;
+        document.getElementById('totalDesabastecidas').innerText = totalDesabastecidas;
+        document.getElementById('totalCerradas').innerText = totalCerradas;
+        document.getElementById('pendientesReparacion').innerText = pendientesReparacion;
+        document.getElementById('totalViviendas').innerText = TOTAL_VIVIENDAS;
+
+        // Renderizar tabla
+        const tbody = document.getElementById('tbodyViviendas');
+        tbody.innerHTML = '';
+        for (let v of viviendas) {
+            const row = tbody.insertRow();
+            row.classList.add('vivienda-row');
+            // Columna ID
+            row.insertCell(0).innerText = v.id;
+
+            // Estado del suministro en texto + badge
+            let estadoAguaHtml = '';
+            if (v.suministroCerrado) estadoAguaHtml = '<span class="badge-cerrado">🔒 CERRADO (central)</span>';
+            else if (v.desabastecido) estadoAguaHtml = '<span class="badge-desabastecido">🚱 Sin agua (reporte)</span>';
+            else estadoAguaHtml = '<span class="badge-normal">💧 Normal</span>';
+            row.insertCell(1).innerHTML = estadoAguaHtml;
+
+            // Columna Fuga
+            let fugaHtml = v.tieneFuga ? '<span class="badge-fuga">💔 FUGA activa</span>' : '<span class="badge-normal">✅ Sin fuga</span>';
+            row.insertCell(2).innerHTML = fugaHtml;
+
+            // Desabastecimiento flag
+            let desabHtml = v.desabastecido ? '<span class="badge-desabastecido">⚠️ Sin servicio</span>' : '<span class="badge-normal">✔️ Con agua</span>';
+            row.insertCell(3).innerHTML = desabHtml;
+
+            // Acciones: botones contextuales
+            const accionesCell = row.insertCell(4);
+            accionesCell.style.display = 'flex';
+            accionesCell.style.flexWrap = 'wrap';
+            accionesCell.style.gap = '5px';
+            accionesCell.style.justifyContent = 'center';
+
+            // 1) Botón reportar fuga (llamada al central desde vecino)
+            const btnReportarFuga = document.createElement('button');
+            btnReportarFuga.innerText = '📞 Reportar fuga';
+            btnReportarFuga.className = 'accion-btn';
+            btnReportarFuga.title = 'Vecino alerta sobre fuga en su vivienda';
+            btnReportarFuga.onclick = (e) => {
+                e.stopPropagation();
+                reportarFuga(v.id);
+            };
+            accionesCell.appendChild(btnReportarFuga);
+
+            // 2) Botón reportar desabastecimiento (vecino dice que no llega agua)
+            const btnReportarDesabasto = document.createElement('button');
+            btnReportarDesabasto.innerText = '📢 Sin agua';
+            btnReportarDesabasto.className = 'accion-btn desabastecer-btn';
+            btnReportarDesabasto.title = 'Vecino reporta falta de suministro';
+            btnReportarDesabasto.onclick = (e) => {
+                e.stopPropagation();
+                reportarDesabastecimiento(v.id);
+            };
+            accionesCell.appendChild(btnReportarDesabasto);
+
+            // 3) Botón CERRAR suministro (acción Central para que técnico pueda trabajar seguro)
+            const btnCerrarSuministro = document.createElement('button');
+            btnCerrarSuministro.innerText = v.suministroCerrado ? '🔓 Abrir agua' : '🔒 Cerrar suministro';
+            btnCerrarSuministro.className = 'accion-btn cerrar-agua';
+            btnCerrarSuministro.onclick = (e) => {
+                e.stopPropagation();
+                toggleCerrarSuministro(v.id);
+            };
+            accionesCell.appendChild(btnCerrarSuministro);
+
+            // 4) Botón reparar fuga (acción del técnico, arregla la fuga y reabre suministro si estaba cerrado, además quita desabastecimiento si aplicaba)
+            const btnReparar = document.createElement('button');
+            btnReparar.innerText = '🔧 Reparar fuga';
+            btnReparar.className = 'accion-btn reparar-btn';
+            btnReparar.disabled = !v.tieneFuga;  // solo útil si hay fuga
+            btnReparar.title = 'Técnico repara fuga y restablece servicio';
+            btnReparar.onclick = (e) => {
+                e.stopPropagation();
+                repararFugaYAbrirAgua(v.id);
+            };
+            accionesCell.appendChild(btnReparar);
+
+            // Si no hay fuga, deshabilitar visualmente pero conservar tooltip
+            if (!v.tieneFuga) {
+                btnReparar.style.opacity = '0.5';
+                btnReparar.style.cursor = 'not-allowed';
+            } else {
+                btnReparar.style.opacity = '1';
+            }
+
+            // Actualizar texto del botón cerrar/abrir según estado
+            function actualizarTextoBtnCierre() {
+                const estado = viviendas.find(viv => viv.id === v.id);
+                if (estado) {
+                    btnCerrarSuministro.innerText = estado.suministroCerrado ? '🔓 Abrir agua' : '🔒 Cerrar suministro';
+                }
+            }
+            // Guardamos referencia para actualizar después de algunas operaciones (se usará en callbacks)
+            // Pero como los botones se recrean en cada refresh, no hace falta más; la UI completa se refresca
+        }
+    }
+
+    // ---------- LÓGICA DE NEGOCIO ----------
+    function reportarFuga(idVivienda) {
+        const vivienda = viviendas.find(v => v.id === idVivienda);
+        if (!vivienda) return;
+        // Si ya tiene fuga, no duplicamos
+        if (vivienda.tieneFuga) {
+            alert(`⚠️ La vivienda ${idVivienda} ya tiene una fuga reportada. El técnico ya está notificado.`);
+            return;
+        }
+        // Al reportar fuga: se activa fuga, y además se puede sugerir que el suministro debería ser cortado por seguridad (pero no obligatorio),
+        // pero según el problema el central PUEDE cerrar después. Dejamos que la fuga exista.
+        vivienda.tieneFuga = true;
+        // Si la fuga se reporta y hay desabastecimiento activo, lo dejamos (podría ser por la fuga misma, pero mejor mantener coherencia)
+        // En la vida real la fuga puede causar desabastecimiento, pero nuestro modelo maneja desabastecimiento aparte.
+        actualizarUI();
+        mostrarNotificacion(`📞 Alerta de fuga recibida en vivienda #${idVivienda}. Central operativa. Sugerimos cerrar suministro y enviar técnico.`);
+    }
+
+    function reportarDesabastecimiento(idVivienda) {
+        const vivienda = viviendas.find(v => v.id === idVivienda);
+        if (!vivienda) return;
+        if (vivienda.desabastecido) {
+            alert(`La vivienda ${idVivienda} ya está marcada como desabastecida.`);
+            return;
+        }
+        // Si el suministro ya está cerrado por la central, el desabastecimiento es consecuencia del cierre, pero igual se puede reportar.
+        vivienda.desabastecido = true;
+        // Nota: si además hay fuga, se mantiene. Si el suministro está cerrado, está sin agua coherente.
+        actualizarUI();
+        mostrarNotificacion(`🚰 Reporte de desabastecimiento en vivienda #${idVivienda}. Central verifica, posible fuga en red.`);
+    }
+
+    // Alternar cierre de suministro (central)
+    function toggleCerrarSuministro(idVivienda) {
+        const vivienda = viviendas.find(v => v.id === idVivienda);
+        if (!vivienda) return;
+        // Si estaba cerrado, lo abrimos (si no hay fuga activa o se puede abrir aunque tenga fuga? pero la seguridad: si hay fuga activa no debería abrirse hasta reparar)
+        if (vivienda.suministroCerrado) {
+            // Intentar abrir agua
+            if (vivienda.tieneFuga) {
+                alert(`⚠️ No se puede abrir el suministro en la vivienda ${idVivienda} porque aún hay una fuga activa. Primero repare la fuga.`);
+                return;
+            }
+            vivienda.suministroCerrado = false;
+            // Al abrir el agua, si no hay fuga y estaba desabastecido, se normaliza la condición de desabastecimiento (vuelve el agua)
+            if (!vivienda.tieneFuga) {
+                vivienda.desabastecido = false;
+            }
+            mostrarNotificacion(`✅ Central reabrió el suministro en vivienda #${idVivienda}. Servicio restablecido.`);
+        } else {
+            // Cerrar suministro
+            vivienda.suministroCerrado = true;
+            // Cuando la central cierra el agua, el desabastecimiento se convierte en verdadero lógicamente (sin agua).
+            vivienda.desabastecido = true;
+            mostrarNotificacion(`🔒 Central ha CERRADO el suministro de agua en vivienda #${idVivienda} por seguridad/fugas.`);
+        }
+        actualizarUI();
+    }
+
+    // Reparar fuga (técnico): quita la fuga, reabre suministro si estaba cerrado, y normaliza desabastecimiento.
+    function repararFugaYAbrirAgua(idVivienda) {
+        const vivienda = viviendas.find(v => v.id === idVivienda);
+        if (!vivienda) return;
+        if (!vivienda.tieneFuga) {
+            alert(`La vivienda ${idVivienda} no tiene fugas activas. No necesita reparación.`);
+            return;
+        }
+        // Técnico soluciona la fuga
+        vivienda.tieneFuga = false;
+        // Una vez reparada la fuga, la central puede abrir el suministro automáticamente (para restaurar el servicio)
+        if (vivienda.suministroCerrado) {
+            vivienda.suministroCerrado = false;
+        }
+        // Si ya no hay fuga y el agua está abierta, el desabastecimiento desaparece
+        if (!vivienda.suministroCerrado) {
+            vivienda.desabastecido = false;
+        } else {
+            // Si por alguna razón aún está cerrado, se deja desabastecido hasta abrir manual.
+        }
+        actualizarUI();
+        mostrarNotificacion(`🛠️ Técnico reparó la fuga en vivienda #${idVivienda}. Suministro reabierto y servicio normalizado.`);
+    }
+
+    // Funciones aleatorias para simular llamadas vecinales
+    function simularAlertaAleatoria() {
+        const viviendasSinFuga = viviendas.filter(v => !v.tieneFuga);
+        if (viviendasSinFuga.length === 0) {
+            alert("Todas las viviendas ya tienen fuga. Repare algunas primero.");
+            return;
+        }
+        const randomIndex = Math.floor(Math.random() * viviendasSinFuga.length);
+        const viviendaElegida = viviendasSinFuga[randomIndex];
+        reportarFuga(viviendaElegida.id);
+    }
+
+    function simularDesabastoAleatorio() {
+        const viviendasConAgua = viviendas.filter(v => !v.desabastecido && !v.suministroCerrado);
+        if (viviendasConAgua.length === 0) {
+            alert("No hay viviendas con suministro normal para simular desabastecimiento.");
+            return;
+        }
+        const randomIndex = Math.floor(Math.random() * viviendasConAgua.length);
+        const vivienda = viviendasConAgua[randomIndex];
+        reportarDesabastecimiento(vivienda.id);
+    }
+
+    function resetCompleto() {
+        // Cerrar todo: eliminar fugas, abrir suministro, quitar desabastecimiento
+        for (let v of viviendas) {
+            v.tieneFuga = false;
+            v.desabastecido = false;
+            v.suministroCerrado = false;
+        }
+        actualizarUI();
+        mostrarNotificacion("🔄 RESET TOTAL: Todas las fugas reparadas, suministro abierto. Comunidad operativa al 100%.");
+    }
+
+    function generarReporteTecnico() {
+        const fugas = viviendas.filter(v => v.tieneFuga).map(v => v.id);
+        const desabastecidas = viviendas.filter(v => v.desabastecido && !v.tieneFuga).map(v => v.id); // evitar duplicado conceptual
+        const cerradas = viviendas.filter(v => v.suministroCerrado).map(v => v.id);
+        let mensaje = `📋 INFORME CENTRAL - Comunidad Wayra Wasin\n`;
+        mensaje += `🏘️ Viviendas con fuga activa (${fugas.length}): ${fugas.length > 0 ? fugas.join(', ') : 'Ninguna'}\n`;
+        mensaje += `🚱 Desabastecidas sin fuga asociada (${desabastecidas.length}): ${desabastecidas.length > 0 ? desabastecidas.join(', ') : 'Ninguna'}\n`;
+        mensaje += `🔒 Suministro cerrado por central (${cerradas.length}): ${cerradas.length > 0 ? cerradas.join(', ') : 'Ninguna'}\n`;
+        mensaje += `✅ Recomendación: priorizar reparación de fugas y luego reapertura.`;
+        alert(mensaje);
+    }
+
+    // Notificaciones simples (para feedback)
+    function mostrarNotificacion(msg) {
+        // Podría ser un toast, pero usamos alert suave con confirmación ? pero usaremos console y alert opcional (pero no saturar)
+        // Lo hacemos con un pequeño div flotante o simplemente alert para simular central, pero para mejor UX usamos alert breve.
+        // En interfaz real, se vería en consola, pero para que el usuario se entere:
+        const notif = document.createElement('div');
+        notif.innerText = msg;
+        notif.style.position = 'fixed';
+        notif.style.bottom = '20px';
+        notif.style.right = '20px';
+        notif.style.backgroundColor = '#1e293b';
+        notif.style.color = '#f1f5f9';
+        notif.style.padding = '12px 20px';
+        notif.style.borderRadius = '30px';
+        notif.style.fontSize = '0.85rem';
+        notif.style.zIndex = '9999';
+        notif.style.boxShadow = '0 5px 12px black';
+        notif.style.maxWidth = '300px';
+        document.body.appendChild(notif);
+        setTimeout(() => { notif.remove(); }, 2800);
+    }
+
+    // Asignar eventos globales
+    document.getElementById('simularAlertaAleatoria').addEventListener('click', simularAlertaAleatoria);
+    document.getElementById('simularDesabastoAleatorio').addEventListener('click', simularDesabastoAleatorio);
+    document.getElementById('resetAllSystem').addEventListener('click', resetCompleto);
+    document.getElementById('generarReporte').addEventListener('click', generarReporteTecnico);
+
+    // Inicializar
+    inicializarSistema();
+</script>
+</body>
+</html>
